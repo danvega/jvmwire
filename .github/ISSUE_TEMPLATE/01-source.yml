@@ -1,0 +1,35 @@
+name: Suggest a source
+description: Recommend a JVM blog, release feed, podcast, channel or community.
+title: "[Source] "
+labels: ["source suggestion", "needs review"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Check the [source list](https://jvmwire.dev/sources) first. This issue will be public.
+        If you prefer, [send a suggestion directly to the editors](https://jvmwire.dev/sources/suggest). One submission is enough.
+  - type: input
+    id: publication
+    attributes:
+      label: Publication name
+      placeholder: Example Java Blog
+    validations:
+      required: true
+  - type: input
+    id: website
+    attributes:
+      label: Public website URL
+      placeholder: https://example.org
+    validations:
+      required: true
+  - type: input
+    id: feed
+    attributes:
+      label: RSS or Atom feed URL
+      description: Leave this blank if you don't know the feed. Never include a private URL or access token.
+      placeholder: https://example.org/feed.xml
+  - type: textarea
+    id: relevance
+    attributes:
+      label: What would JVM Wire readers find here?
+      description: A link to a recent post is helpful. Mention any affiliation with the source.

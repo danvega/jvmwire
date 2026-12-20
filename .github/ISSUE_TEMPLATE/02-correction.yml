@@ -1,0 +1,32 @@
+name: Report a feed or story problem
+description: Flag a broken feed, a duplicate, a missing release or incorrect information.
+title: "[Correction] "
+labels: ["content correction", "needs review"]
+body:
+  - type: dropdown
+    id: problem
+    attributes:
+      label: What needs attention?
+      options:
+        - Broken or stale feed
+        - Missing article or release
+        - Duplicate story
+        - Incorrect topic, source or author
+        - Incorrect tracker or directory entry
+        - Other content issue
+    validations:
+      required: true
+  - type: input
+    id: link
+    attributes:
+      label: Link to the affected page or source
+      description: Use a public URL without private parameters.
+    validations:
+      required: true
+  - type: textarea
+    id: correction
+    attributes:
+      label: What should change?
+      description: Include the correct upstream link if you have it.
+    validations:
+      required: true

@@ -1,0 +1,19 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: jvmwire
+      POSTGRES_USER: jvmwire
+      POSTGRES_PASSWORD: jvmwire_dev_password
+    ports:
+      - "127.0.0.1:5439:5432"
+    volumes:
+      - jvmwire-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U jvmwire -d jvmwire"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  jvmwire-pgdata:

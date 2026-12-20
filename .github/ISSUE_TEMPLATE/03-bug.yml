@@ -1,0 +1,43 @@
+name: Report a bug
+description: Something on the website, in the feeds or in the API is not working.
+title: "[Bug] "
+labels: ["bug", "needs review"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Only post public information. Remove personal data, tokens, cookies and unrelated browser tabs from screenshots.
+        Use [private reporting](https://github.com/danvega/jvmwire/security/advisories/new) for security vulnerabilities.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where did you see it?
+      options:
+        - Front page or search
+        - Themes or mobile layout
+        - Security Radar, JDK Tracker or JEPs
+        - Community or Java Champions
+        - Sources or suggestions
+        - RSS, Atom or JSON API
+        - MCP server
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: How can we reproduce it?
+      description: Start with the page URL or the name of the tool and list the steps.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Browser, device and theme or MCP client
+      placeholder: Chrome on macOS, Small Machines, dark mode

@@ -1,0 +1,13 @@
+[
+  {"name":"source suggestion","color":"147D64","description":"A proposed publication, feed, project or channel"},
+  {"name":"content correction","color":"A95D13","description":"A missing, incorrect, stale or duplicate entry"},
+  {"name":"bug","color":"D73A4A","description":"A feature does not work as expected"},
+  {"name":"enhancement","color":"A2EEEF","description":"A requested improvement or new feature"},
+  {"name":"needs review","color":"FFD766","description":"Waiting for a maintainer to review"},
+  {"name":"needs information","color":"FFB7C9","description":"More details are needed from the reporter"},
+  {"name":"accepted","color":"9FE3C4","description":"Reviewed and accepted for implementation or publication"},
+  {"name":"area: feeds","color":"D6E5FA","description":"Source fetching, RSS, Atom, parsing and scheduling"},
+  {"name":"area: trackers","color":"D6E5FA","description":"Security Radar, JDK Tracker, JEPs and Java Champions"},
+  {"name":"area: ui","color":"D6E5FA","description":"Themes, usability, accessibility and responsive layout"},
+  {"name":"area: mcp","color":"D6E5FA","description":"MCP tools, resources and client compatibility"}
+]

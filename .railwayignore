@@ -1,0 +1,9 @@
+/.git/
+.idea/
+.env*
+.jvmwire-admin.properties
+*.log
+target/
+jte-classes/
+compose.yaml
+.DS_Store

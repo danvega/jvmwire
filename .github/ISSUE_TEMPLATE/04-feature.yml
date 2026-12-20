@@ -1,0 +1,26 @@
+name: Request a feature
+description: Propose a specific improvement to JVM Wire.
+title: "[Feature] "
+labels: ["enhancement", "needs review"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Still exploring an idea? [Start a discussion](https://github.com/danvega/jvmwire/discussions) to get feedback first.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do?
+      description: Tell us about a situation where JVM Wire could work better for you.
+    validations:
+      required: true
+  - type: textarea
+    id: change
+    attributes:
+      label: What would you change?
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: What do you do today?
