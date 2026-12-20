@@ -6,6 +6,3 @@ contact_links:
   - name: Suggest a source directly
     url: https://jvmwire.dev/sources/suggest
     about: Send a source to the editors without creating a public issue.
-  - name: Report a security vulnerability privately
-    url: https://github.com/danvega/jvmwire/security/advisories/new
-    about: Report a security problem in JVM Wire directly to the maintainers.
