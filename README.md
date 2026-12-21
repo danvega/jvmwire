@@ -53,3 +53,7 @@ JVM Wire uses Spring Boot, PostgreSQL, Flyway, JTE and Spring AI. Run `./mvnw cl
 - [Deployment notes](DEPLOYMENT.md) cover production configuration and verification.
 
 For a code change, include a short explanation and a test or a screenshot showing the result. Please leave private configuration and build outputs out of pull requests.
+
+## License
+
+JVM Wire is open source under the [MIT License](LICENSE).
