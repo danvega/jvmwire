@@ -268,3 +268,60 @@
   .track-search select { flex-basis:100%; }
   .track-search button { flex:1; }
 }
+
+/* Error pages share the masthead, theme picker and keyboard search. */
+.error-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  gap: 5%;
+  align-items: center;
+  max-width: 1080px;
+  margin-inline: auto;
+  padding: clamp(3rem, 6vw, 6rem) 2%;
+}
+.error-code {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  color: var(--red);
+  font: 700 .9rem/1.4 var(--mono);
+  text-transform: uppercase;
+  letter-spacing: .07em;
+}
+.error-code::before { content: ""; height: 3px; width: 2rem; background: currentColor; }
+.error-copy h1 { margin: .32em 0 .24em; text-wrap: balance; overflow-wrap: anywhere; }
+.error-copy p { max-width: 41ch; text-wrap: balance; color: var(--text); font-size: clamp(1rem, 1.45vw, 1.2rem); }
+.error-links { display: flex; align-items: center; flex-wrap: wrap; gap: 1.3rem 1.75rem; margin-top: 2rem; }
+.error-links a:last-child { color: var(--red); font-size: .95rem; font-weight: 630; }
+.error-links a:last-child:hover { text-decoration: underline; }
+.error-art {
+  --orbit: var(--wash); --case: var(--paper); --shade: var(--line);
+  --glass: var(--ink); --face: var(--paper); --spark: var(--signal); --pop: var(--signal);
+  width: 100%; height: auto; stroke-width: 3; justify-self: center;
+}
+[data-edition="machines"] {
+  .error-page { padding-bottom: clamp(2rem, 5vw, 5rem); }
+  .error-code {
+    display: inline-block; padding: .26rem .65rem; color: #16181d;
+    border: 2px solid var(--rim); border-radius: 4px; background: var(--pink);
+  }
+  .error-code::before { display: none; }
+  .error-art {
+    color: #16181d; --orbit: var(--lilac); --case: #fff7df; --shade: #d6c8ab;
+    --glass: #22313a; --face: var(--mint); --spark: var(--butter); --pop: var(--pink);
+  }
+}
+[data-edition="minimal"] {
+  .error-page { max-width: 920px; }
+  .error-copy h1 { font-size: clamp(2.1rem, 4vw, 3.3rem); font-weight: 730; }
+  .error-art { max-width: 250px; --glass: var(--paper); --face: var(--red); color: var(--red); }
+  .error-art circle, .error-code::before { display: none; }
+}
+@media (max-width: 740px) {
+  .error-page { grid-template-columns: 1fr; gap: 1.6rem; text-align: center; padding: 2rem 0; }
+  .error-art { grid-row: 1; max-width: min(60vw, 230px); }
+  .error-copy h1 { font-size: clamp(2.2rem, 8.5vw, 3.3rem); }
+  .error-copy p { margin-inline: auto; }
+  .error-code, .error-links { justify-content: center; }
+  .error-links { margin-top: 1.5rem; }
+}
