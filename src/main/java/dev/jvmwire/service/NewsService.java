@@ -4,6 +4,7 @@ import dev.jvmwire.domain.Article;
 import dev.jvmwire.domain.ArticleView;
 import dev.jvmwire.domain.FeedHealth;
 import dev.jvmwire.domain.Source;
+import dev.jvmwire.domain.SourceType;
 import dev.jvmwire.domain.StoryClusterView;
 import dev.jvmwire.domain.Topic;
 import dev.jvmwire.persistence.ArticleRepository;
@@ -14,10 +15,14 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -112,15 +117,18 @@ public class NewsService {
         List<ArticleView> topViews = toViews(ranked);
         StoryClusterView lead = null;
         List<ArticleView> secondaryLeads = new ArrayList<>();
-        java.util.Set<Long> usedArticleIds = new java.util.HashSet<>();
-        java.util.Set<Long> usedClusterIds = new java.util.HashSet<>();
+        List<FeedHealth> health = listFeedHealth();
+        Set<String> releaseFeeds = health.stream()
+                .filter(h -> h.sourceType() == SourceType.GITHUB_RELEASE)
+                .map(FeedHealth::slug)
+                .collect(Collectors.toSet());
+        ShownStories shown = new ShownStories();
+        Set<String> shownProjects = new HashSet<>();
 
         if (!topViews.isEmpty()) {
             ArticleView leadArticle = topViews.getFirst();
-            usedArticleIds.add(leadArticle.id());
-            if (leadArticle.clusterId() != null) {
-                usedClusterIds.add(leadArticle.clusterId());
-            }
+            shown.add(leadArticle);
+            releaseProjectKey(leadArticle, releaseFeeds).ifPresent(shownProjects::add);
             List<ArticleView> related = List.of();
             if (leadArticle.clusterId() != null) {
                 related = toViews(articleRepository.findByClusterId(leadArticle.clusterId()))
@@ -128,7 +136,6 @@ public class NewsService {
                         .filter(a -> a.id() != leadArticle.id())
                         .limit(4)
                         .toList();
-                related.forEach(r -> usedArticleIds.add(r.id()));
             }
             lead = new StoryClusterView(
                     leadArticle.clusterId() == null ? 0L : leadArticle.clusterId(),
@@ -137,30 +144,25 @@ public class NewsService {
             );
             for (int i = 1; i < topViews.size() && secondaryLeads.size() < 4; i++) {
                 ArticleView candidate = topViews.get(i);
-                if (usedArticleIds.contains(candidate.id())) {
-                    continue;
-                }
-                if (candidate.clusterId() != null && usedClusterIds.contains(candidate.clusterId())) {
+                // Parallel release lines of one project often ship together with near-identical posts
+                Optional<String> project = releaseProjectKey(candidate, releaseFeeds);
+                if (project.filter(shownProjects::contains).isPresent() || !shown.add(candidate)) {
                     continue;
                 }
                 secondaryLeads.add(candidate);
-                usedArticleIds.add(candidate.id());
-                if (candidate.clusterId() != null) {
-                    usedClusterIds.add(candidate.clusterId());
-                }
+                project.ifPresent(shownProjects::add);
             }
         }
 
         List<ArticleView> liveWire = toViews(articleRepository.findLatest(null, null, 20));
         List<ArticleView> releases = toViews(articleRepository.findReleases(null, null, 8));
 
-        // Deduplicate pillar columns by primaryTopic first, then fall back to topic tag, never repeating across columns
-        java.util.Set<Long> pillarUsed = new java.util.HashSet<>(usedArticleIds);
-        List<ArticleView> springStories = pickPillarStories(Topic.SPRING, pillarUsed, 6);
-        List<ArticleView> javaStories = pickPillarStories(Topic.JAVA, pillarUsed, 6);
-        List<ArticleView> aiStories = pickPillarStories(Topic.AI, pillarUsed, 6);
+        // Deduplicate pillar columns by primaryTopic first, then fall back to topic tag, never repeating a story
+        // (or another source's coverage of it) across columns or from the hero slots
+        List<ArticleView> springStories = pickPillarStories(Topic.SPRING, shown, 6);
+        List<ArticleView> javaStories = pickPillarStories(Topic.JAVA, shown, 6);
+        List<ArticleView> aiStories = pickPillarStories(Topic.AI, shown, 6);
 
-        List<FeedHealth> health = listFeedHealth();
         int healthy = (int) health.stream().filter(h -> "LIVE".equals(h.statusLabel())).count();
         Instant lastSync = health.stream()
                 .map(FeedHealth::lastFetchedAt)
@@ -188,20 +190,51 @@ public class NewsService {
         return a.sourceSlug() != null && a.sourceSlug().endsWith("-releases") ? "GITHUB_RELEASE" : "OTHER";
     }
 
-    private List<ArticleView> pickPillarStories(Topic topic, java.util.Set<Long> used, int count) {
+    /**
+     * The project a release belongs to, or empty when it is unknown. The classifier falls back
+     * to the source name for blog posts it can't place, so two of those may be unrelated projects.
+     */
+    private static Optional<String> releaseProjectKey(ArticleView a, Set<String> releaseFeeds) {
+        if (!a.release() || a.releaseProject() == null) {
+            return Optional.empty();
+        }
+        if (a.releaseProject().equals(a.sourceName()) && !releaseFeeds.contains(a.sourceSlug())) {
+            return Optional.empty();
+        }
+        return Optional.of(a.releaseProject().toLowerCase(Locale.ROOT));
+    }
+
+    /** Stories already placed on the front page, matched by article or by story cluster. */
+    private static final class ShownStories {
+        private final Set<Long> articleIds = new HashSet<>();
+        private final Set<Long> clusterIds = new HashSet<>();
+
+        boolean add(ArticleView a) {
+            if (articleIds.contains(a.id()) || (a.clusterId() != null && clusterIds.contains(a.clusterId()))) {
+                return false;
+            }
+            articleIds.add(a.id());
+            if (a.clusterId() != null) {
+                clusterIds.add(a.clusterId());
+            }
+            return true;
+        }
+    }
+
+    private List<ArticleView> pickPillarStories(Topic topic, ShownStories shown, int count) {
         List<ArticleView> pool = toViews(articleRepository.findLatest(topic, null, 30));
         List<ArticleView> picked = new ArrayList<>(count);
         // First pass: exact primary topic match, not yet shown in another pillar or hero
         for (ArticleView a : pool) {
             if (picked.size() >= count) break;
-            if (a.primaryTopic() == topic && used.add(a.id())) {
+            if (a.primaryTopic() == topic && shown.add(a)) {
                 picked.add(a);
             }
         }
         // Second pass: tagged match, still avoiding duplicates
         for (ArticleView a : pool) {
             if (picked.size() >= count) break;
-            if (used.add(a.id())) {
+            if (shown.add(a)) {
                 picked.add(a);
             }
         }
