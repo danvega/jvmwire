@@ -27,7 +27,7 @@ public class AdminSecurity {
                 .authorizeHttpRequests(auth -> auth.requestMatchers("/admin/login", "/sources/suggest").permitAll()
                         .anyRequest().hasRole("ADMIN"))
                 .formLogin(login -> login.loginPage("/admin/login")
-                        .defaultSuccessUrl("/admin/sources", true)
+                        .defaultSuccessUrl("/admin/sources")
                         .failureUrl("/admin/login?error"))
                 .logout(logout -> logout.logoutUrl("/admin/logout").logoutSuccessUrl("/sources"))
                 .build();

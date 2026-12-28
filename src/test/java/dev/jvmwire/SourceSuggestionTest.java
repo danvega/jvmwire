@@ -13,6 +13,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.mock.web.MockHttpSession;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -22,7 +23,8 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-@WebMvcTest({SuggestionController.class, SourceAdminController.class})
+@WebMvcTest(controllers = {SuggestionController.class, SourceAdminController.class},
+        properties = "jvmwire.admin.password=test-password")
 @Import(AdminSecurity.class)
 class SourceSuggestionTest {
     @Autowired MockMvc mvc;
@@ -48,6 +50,16 @@ class SourceSuggestionTest {
         mvc.perform(post("/admin/suggestions/1/dismiss").with(csrf())).andExpect(redirectedUrl("/admin/login"));
         mvc.perform(get("/admin/sources/new?suggestionId=1")).andExpect(redirectedUrl("/admin/login"));
         verifyNoInteractions(suggestions);
+    }
+
+    @Test
+    void returnsToTheSuggestedSourceAfterSigningIn() throws Exception {
+        var session = new MockHttpSession();
+        mvc.perform(get("/admin/sources/new?suggestionId=7").session(session))
+                .andExpect(redirectedUrl("/admin/login"));
+        mvc.perform(post("/admin/login").session(session).with(csrf())
+                        .param("username", "admin").param("password", "test-password"))
+                .andExpect(redirectedUrlPattern("**/admin/sources/new?suggestionId=7*"));
     }
 
     @Test

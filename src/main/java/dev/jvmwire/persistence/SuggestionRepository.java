@@ -2,6 +2,7 @@ package dev.jvmwire.persistence;
 
 import java.util.List;
 import java.util.Optional;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
@@ -12,9 +13,11 @@ public class SuggestionRepository {
     public enum Result { SAVED, DUPLICATE, FULL }
 
     private final JdbcClient jdbc;
+    private final ApplicationEventPublisher events;
 
-    public SuggestionRepository(JdbcClient jdbc) {
+    public SuggestionRepository(JdbcClient jdbc, ApplicationEventPublisher events) {
         this.jdbc = jdbc;
+        this.events = events;
     }
 
     @Transactional
@@ -27,7 +30,7 @@ public class SuggestionRepository {
                 """).query(Boolean.class).single();
         if (full) return Result.FULL;
 
-        int inserted = jdbc.sql("""
+        Optional<Long> id = jdbc.sql("""
                 INSERT INTO source_suggestions (name, site_url, feed_url)
                 SELECT :name, :site, :feed
                 WHERE NOT EXISTS (
@@ -35,8 +38,13 @@ public class SuggestionRepository {
                        OR url = :site OR url = :feed
                 )
                 ON CONFLICT DO NOTHING
-                """).param("name", name).param("site", site).param("feed", feed).update();
-        return inserted == 1 ? Result.SAVED : Result.DUPLICATE;
+                RETURNING id
+                """).param("name", name).param("site", site).param("feed", feed)
+                .query(Long.class).optional();
+        if (id.isEmpty()) return Result.DUPLICATE;
+
+        events.publishEvent(new Suggestion(id.get(), name, site, feed));
+        return Result.SAVED;
     }
 
     public List<Suggestion> pending() {

@@ -18,6 +18,20 @@ Set these application variables before deployment.
 
 Use a TLS-terminating reverse proxy that overwrites forwarded headers. Only expose the application service. The deploy health check uses `/actuator/health`. Railway builds the included Dockerfile. Upload only this project directory, excluding local credentials and build outputs.
 
+## Source suggestion emails
+
+On the JVM Wire app service, set these three optional variables together and redeploy.
+
+| Variable | Value |
+|---|---|
+| `RESEND_API_KEY` | A [Resend API key](https://resend.com/api-keys) with sending access for the sender's domain. Store it as a secret. |
+| `JVMWIRE_SUGGESTION_FROM` | Sender on a verified Resend domain, for example `JVM Wire <notifications@example.org>`. |
+| `JVMWIRE_SUGGESTION_TO` | One editorial inbox that should receive private submissions. |
+
+The email contains the submitted publication name, website and optional feed. Its review link uses `SITE_URL` and requires admin sign-in. Set `JVMWIRE_ADMIN_PASSWORD` to enable sign-in.
+
+Only new submissions saved through the website trigger email. Existing suggestions stay in the queue. If any setting is missing, email is off. Delivery runs asynchronously after commit, with no automatic retries. Check the app logs for delivery warnings and use `/admin/sources` to review pending submissions even if an email fails.
+
 ## Release checks
 
 1. Check Flyway migration results and the initial polling cycle in the logs.

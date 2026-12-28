@@ -39,6 +39,11 @@
       </section>
 
       <section>
+        <h2>Source suggestions</h2>
+        <p>When you suggest a source, JVM Wire saves the publication name, website and optional feed URL for editorial review. When email alerts are enabled, Resend delivers these details to the editor. Please submit only public URLs.</p>
+      </section>
+
+      <section>
         <h2>Cookies and storage</h2>
         <p>Google Analytics sets two first-party cookies, <code>_ga</code> and <code>_ga_&lt;ID&gt;</code>. They tell one visit from another and expire after two years at most. JVM Wire also saves your theme choice in your browser's local storage. That setting never leaves your device.</p>
       </section>
@@ -61,7 +66,7 @@
       <section>
         <h2>Questions</h2>
         <p>Reach me through <a href="https://www.danvega.dev" target="_blank" rel="noopener noreferrer">danvega.dev</a>.</p>
-        <p class="updated">Last updated December 19, 2026.</p>
+        <p class="updated">Last updated December 26, 2026.</p>
       </section>
     </article>
   `
