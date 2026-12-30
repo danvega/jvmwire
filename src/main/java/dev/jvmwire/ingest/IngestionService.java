@@ -158,7 +158,8 @@ public class IngestionService {
 
     static boolean keepRelease(String slug, String title) {
         if (java.util.Set.of("spring-boot-releases", "spring-framework-releases", "spring-ai-releases",
-                "langchain4j-releases", "mcp-spec-releases", "mcp-java-sdk-releases", "spring-modulith-releases")
+                "langchain4j-releases", "mcp-spec-releases", "mcp-java-sdk-releases", "spring-modulith-releases",
+                "jakarta-agentic-ai-releases")
                 .contains(slug)) return true;
         String t = title.toLowerCase(java.util.Locale.ROOT);
         if (t.contains("snapshot") || t.contains("nightly") || t.contains("archive/") || t.contains("-dev-")) return false;
